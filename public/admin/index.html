@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel · Resum.IA</title>
+<style>
+  :root { --fundo:#f6f3ec; --tinta:#1f2a2e; --suave:#5d6b70; --destaque:#1d5c63; --borda:#d9d3c5; --erro:#a3341f; --ok:#2f6b3a; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  [hidden] { display:none !important; }
+  h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; margin:0; }
+  header { max-width:980px; margin:0 auto; padding:22px 20px 0; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  header h1 { font-size:24px; }
+  main { max-width:980px; margin:0 auto; padding:12px 20px 80px; }
+  nav { display:flex; gap:6px; margin:14px 0 18px; border-bottom:1px solid var(--borda); }
+  nav button { background:none; border:0; padding:10px 14px; font:inherit; font-weight:600; color:var(--suave); cursor:pointer; border-bottom:3px solid transparent; }
+  nav button.ativa { color:var(--destaque); border-bottom-color:var(--destaque); }
+  .cartao { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:18px; margin-bottom:16px; }
+  .cartao h2 { font-size:18px; margin-bottom:10px; }
+  label { display:block; font-weight:600; font-size:13px; margin:12px 0 4px; }
+  input[type=text], input[type=email], input[type=password], input[type=url], select { width:100%; padding:10px 12px; font:inherit; border:1px solid var(--borda); border-radius:8px; background:#fff; color:inherit; }
+  input:focus, select:focus, button:focus-visible { outline:2px solid var(--destaque); outline-offset:1px; }
+  button.p { background:var(--destaque); color:#fff; border:0; border-radius:8px; padding:10px 16px; font:inherit; font-weight:600; cursor:pointer; margin-top:14px; }
+  button.s { background:#fff; color:var(--tinta); border:1px solid var(--borda); border-radius:8px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; }
+  button.perigo { color:var(--erro); }
+  button:disabled { opacity:.5; cursor:wait; }
+  .linha { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .grade { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+  @media (max-width:640px) { .grade { grid-template-columns:1fr; } }
+  .marcas { display:flex; flex-wrap:wrap; gap:6px 14px; margin-top:4px; }
+  .marcas label { display:flex; gap:6px; align-items:center; font-weight:400; font-size:14px; margin:0; }
+  .item { display:flex; justify-content:space-between; gap:12px; align-items:center; padding:10px 0; border-top:1px solid var(--borda); flex-wrap:wrap; }
+  .item:first-child { border-top:0; }
+  .item .txt { min-width:0; flex:1 1 280px; }
+  .item .nome { font-weight:600; overflow-wrap:anywhere; }
+  .meta { color:var(--suave); font-size:13px; }
+  .eixo { margin:18px 0 4px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--destaque); font-weight:700; }
+  .selo { display:inline-block; font-size:12px; padding:1px 8px; border-radius:99px; background:#e8efe9; color:var(--ok); }
+  .selo.off { background:#f3e3df; color:var(--erro); }
+  .selo.cinza { background:#ece9e0; color:var(--suave); }
+  #aviso { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--tinta); color:#fff; padding:10px 16px; border-radius:10px; max-width:90vw; z-index:50; }
+  #aviso.erro { background:var(--erro); }
+  dialog { border:1px solid var(--borda); border-radius:14px; padding:20px; width:min(520px,92vw); }
+  dialog::backdrop { background:rgba(0,0,0,.35); }
+  #login { max-width:380px; margin:14vh auto; padding:0 20px; }
+  #progresso { margin:10px 0 0; padding:0; list-style:none; font-size:14px; }
+  .vazio { color:var(--suave); padding:8px 0; }
+</style>
+</head>
+<body>
+
+<div id="login" hidden>
+  <div class="cartao">
+    <h1 style="font-size:24px;margin-bottom:6px">Painel do administrador</h1>
+    <p class="meta" style="margin:0 0 6px">Área só sua. Alunos não têm acesso aqui.</p>
+    <form id="form-login">
+      <label for="senha">Senha</label>
+      <input id="senha" type="password" autocomplete="current-password" required>
+      <button class="p" type="submit">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <h1>Painel · Resum.IA</h1>
+    <div class="linha">
+      <a class="s" style="text-decoration:none;color:inherit;border:1px solid var(--borda);border-radius:8px;padding:6px 10px;font-size:13px" href="/biblioteca/" target="_blank" rel="noopener">Ver biblioteca</a>
+      <button class="s" id="sair">Sair</button>
+    </div>
+  </header>
+  <main>
+    <nav>
+      <button data-aba="resumos" class="ativa">Resumos</button>
+      <button data-aba="pacotes">Pacotes</button>
+      <button data-aba="alunos">Alunos</button>
+    </nav>
+
+    <!-- ===== RESUMOS ===== -->
+    <section id="aba-resumos">
+      <div class="cartao">
+        <h2>Publicar novos resumos</h2>
+        <p class="meta" style="margin:0">Escolha o eixo e quais pacotes liberam. Dá para enviar vários arquivos HTML de uma vez (todos com as mesmas escolhas). O título vem do &lt;title&gt; de cada arquivo.</p>
+        <div class="grade">
+          <div>
+            <label for="novo-eixo">Eixo</label>
+            <input id="novo-eixo" type="text" list="lista-eixos" maxlength="80" placeholder="Ex.: História do Brasil" autocomplete="off">
+            <datalist id="lista-eixos"></datalist>
+          </div>
+          <div>
+            <label for="novo-arquivos">Arquivos HTML</label>
+            <input id="novo-arquivos" type="file" accept=".html,.htm,text/html" multiple>
+          </div>
+        </div>
+        <label>Pacotes que liberam estes resumos</label>
+        <div class="marcas" id="novo-pacotes"></div>
+        <button class="p" id="publicar">Publicar</button>
+        <ul id="progresso"></ul>
+      </div>
+      <div id="lista-resumos"></div>
+    </section>
+
+    <!-- ===== PACOTES ===== -->
+    <section id="aba-pacotes" hidden>
+      <div class="cartao">
+        <h2>Novo pacote</h2>
+        <p class="meta" style="margin:0">Um pacote é o que a pessoa compra. Para produtos da Hotmart, informe o <strong>ID do produto</strong>: a compra libera o pacote automaticamente.</p>
+        <form id="form-pacote">
+          <div class="grade">
+            <div><label for="pac-nome">Nome</label><input id="pac-nome" type="text" maxlength="100" required placeholder="Ex.: Pacote História do Brasil"></div>
+            <div><label for="pac-id">ID do produto na Hotmart</label><input id="pac-id" type="text" maxlength="60" placeholder="Ex.: 1234567 (vazio = pacote sem venda)"></div>
+          </div>
+          <label for="pac-link">Link de compra (aparece nos resumos bloqueados)</label>
+          <input id="pac-link" type="url" placeholder="https://pay.hotmart.com/...">
+          <button class="p" type="submit">Criar pacote</button>
+        </form>
+      </div>
+      <div class="cartao"><h2>Seus pacotes</h2><div id="lista-pacotes"></div></div>
+    </section>
+
+    <!-- ===== ALUNOS ===== -->
+    <section id="aba-alunos" hidden>
+      <div class="cartao">
+        <h2>Dar acesso à mão</h2>
+        <p class="meta" style="margin:0">Para presentes, trocas de e-mail ou suporte. Acessos dados à mão não são removidos por reembolso da Hotmart.</p>
+        <form id="form-aluno" class="grade">
+          <div><label for="al-email">E-mail</label><input id="al-email" type="email" required placeholder="pessoa@email.com"></div>
+          <div><label for="al-pacote">Pacote</label><select id="al-pacote" required></select></div>
+          <div><button class="p" type="submit" style="margin-top:6px">Liberar</button></div>
+        </form>
+      </div>
+      <div class="cartao">
+        <h2>Alunos <span class="meta" id="total-alunos"></span></h2>
+        <input id="busca-aluno" type="text" placeholder="Buscar por e-mail…" aria-label="Buscar aluno">
+        <div id="lista-alunos"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<dialog id="dlg-resumo">
+  <form id="form-resumo" method="dialog">
+    <h2 style="font-size:20px">Editar resumo</h2>
+    <label for="ed-titulo">Título</label><input id="ed-titulo" type="text" maxlength="200" required>
+    <label for="ed-eixo">Eixo</label><input id="ed-eixo" type="text" list="lista-eixos" maxlength="80" required autocomplete="off">
+    <label>Pacotes que liberam</label><div class="marcas" id="ed-pacotes"></div>
+    <label for="ed-status">Situação</label>
+    <select id="ed-status"><option value="publicado">Publicado (aparece na biblioteca)</option><option value="oculto">Oculto (ninguém vê)</option></select>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400"><input type="checkbox" id="ed-demo" style="width:auto"> Demonstração gratuita (qualquer pessoa pode abrir, sem comprar)</label>
+    <label for="ed-arquivo">Trocar o arquivo HTML (opcional)</label><input id="ed-arquivo" type="file" accept=".html,.htm,text/html">
+    <label for="ed-capa">Capa do livro (imagem JPG, PNG ou WebP; opcional)</label><input id="ed-capa" type="file" accept="image/jpeg,image/png,image/webp">
+    <div class="meta" style="font-size:13px;color:var(--suave);margin-top:4px">Proporção ideal: 2 por 3 (em pé). Sem imagem, o site cria uma capa automática com o título.</div>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:400"><input type="checkbox" id="ed-tirar-capa" style="width:auto"> Remover a capa atual</label>
+    <div class="linha" style="margin-top:16px"><button class="p" type="submit" style="margin:0">Salvar</button><button class="s" type="button" id="ed-cancelar">Cancelar</button></div>
+  </form>
+</dialog>
+
+<div id="aviso" hidden role="status"></div>
+
+<script>
+(function () {
+  "use strict";
+  var estado = { pacotes: [], resumos: [], alunos: [] };
+  var $ = function (id) { return document.getElementById(id); };
+
+  function el(tag, props) {
+    var n = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k === "texto") n.textContent = props[k];
+      else if (k === "classe") n.className = props[k];
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), props[k]);
+      else n.setAttribute(k, props[k]);
+    });
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c != null) n.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+    }
+    return n;
+  }
+
+  var tempoAviso;
+  function avisar(msg, erro) {
+    var a = $("aviso");
+    a.textContent = msg; a.className = erro ? "erro" : ""; a.hidden = false;
+    clearTimeout(tempoAviso);
+    tempoAviso = setTimeout(function () { a.hidden = true; }, erro ? 6000 : 2800);
+  }
+
+  function api(metodo, caminho, corpo) {
+    var op = { method: metodo, credentials: "same-origin", headers: {} };
+    if (corpo !== undefined) { op.headers["Content-Type"] = "application/json"; op.body = JSON.stringify(corpo); }
+    return fetch("/api/admin/" + caminho, op).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && caminho !== "login") { mostrarLogin(); throw new Error("Sessão expirada. Entre de novo."); }
+        if (!r.ok) throw new Error(j.erro || "Algo deu errado.");
+        return j;
+      });
+    });
+  }
+  function tratar(promessa) { return promessa.catch(function (e) { avisar(e.message, true); throw e; }); }
+
+  function mostrarLogin() { $("app").hidden = true; $("login").hidden = false; $("senha").focus(); }
+  function mostrarApp() { $("login").hidden = true; $("app").hidden = false; return carregarTudo(); }
+
+  // ---------- Entrar / sair ----------
+  $("form-login").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    api("POST", "login", { senha: $("senha").value }).then(function () { $("senha").value = ""; return mostrarApp(); })
+      .catch(function (e) { avisar(e.message, true); });
+  });
+  $("sair").addEventListener("click", function () { api("POST", "sair", {}).catch(function () {}).then(mostrarLogin); });
+
+  // ---------- Abas ----------
+  document.querySelectorAll("nav button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      document.querySelectorAll("nav button").forEach(function (x) { x.classList.toggle("ativa", x === b); });
+      ["resumos", "pacotes", "alunos"].forEach(function (a) { $("aba-" + a).hidden = a !== b.dataset.aba; });
+    });
+  });
+
+  // ---------- Carregar ----------
+  function carregarTudo() {
+    return Promise.all([api("GET", "pacotes"), api("GET", "resumos"), api("GET", "alunos")]).then(function (r) {
+      estado.pacotes = r[0].pacotes; estado.resumos = r[1].resumos; estado.alunos = r[2].alunos;
+      desenharTudo();
+    }).catch(function (e) { if (e.message) avisar(e.message, true); });
+  }
+  function desenharTudo() { desenharPacotesEscolha(); desenharEixos(); desenharResumos(); desenharPacotes(); desenharAlunos(); }
+
+  function nomePacote(id) { var p = estado.pacotes.filter(function (x) { return x.id === id; })[0]; return p ? p.nome : id + " (removido)"; }
+
+  function caixasDePacotes(container, marcados) {
+    container.textContent = "";
+    if (!estado.pacotes.length) { container.appendChild(el("span", { classe: "meta", texto: "Crie um pacote na aba Pacotes primeiro." })); return; }
+    estado.pacotes.forEach(function (p) {
+      var cx = el("input", { type: "checkbox", value: p.id });
+      cx.checked = (marcados || []).indexOf(p.id) !== -1;
+      container.appendChild(el("label", {}, cx, p.nome));
+    });
+  }
+  function marcados(container) {
+    return Array.prototype.map.call(container.querySelectorAll("input:checked"), function (i) { return i.value; });
+  }
+  function desenharPacotesEscolha() {
+    var atuais = marcados($("novo-pacotes"));
+    caixasDePacotes($("novo-pacotes"), atuais);
+    var sel = $("al-pacote"); sel.textContent = "";
+    estado.pacotes.forEach(function (p) { sel.appendChild(el("option", { value: p.id, texto: p.nome })); });
+  }
+  function desenharEixos() {
+    var dl = $("lista-eixos"); dl.textContent = "";
+    var vistos = {};
+    estado.resumos.forEach(function (r) { if (!vistos[r.eixo]) { vistos[r.eixo] = 1; dl.appendChild(el("option", { value: r.eixo })); } });
+  }
+
+  // ---------- Resumos ----------
+  function lerArquivo(arq) {
+    return new Promise(function (ok, falha) {
+      var fr = new FileReader();
+      fr.onload = function () { ok(String(fr.result)); };
+      fr.onerror = function () { falha(new Error("Não consegui ler " + arq.name)); };
+      fr.readAsText(arq, "utf-8");
+    });
+  }
+  function tituloDoHtml(html, nomeArquivo) {
+    var t = new DOMParser().parseFromString(html, "text/html").title.trim();
+    if (t) return t;
+    var n = nomeArquivo.replace(/\.html?$/i, "").replace(/[-_]+/g, " ").trim();
+    return n.charAt(0).toUpperCase() + n.slice(1);
+  }
+
+  $("publicar").addEventListener("click", function () {
+    var arquivos = Array.prototype.slice.call($("novo-arquivos").files);
+    var eixo = $("novo-eixo").value.trim();
+    if (!eixo) return avisar("Escolha ou digite o eixo.", true);
+    if (!arquivos.length) return avisar("Escolha pelo menos um arquivo HTML.", true);
+    var pacotes = marcados($("novo-pacotes"));
+    if (!pacotes.length && !confirm("Nenhum pacote marcado: ninguém conseguirá abrir estes resumos até você escolher pacotes. Continuar?")) return;
+
+    var botao = $("publicar"), lista = $("progresso");
+    botao.disabled = true; lista.textContent = "";
+    var feitos = 0;
+    arquivos.reduce(function (cadeia, arq) {
+      var li = el("li", { texto: "⏳ " + arq.name });
+      lista.appendChild(li);
+      return cadeia.then(function () {
+        return lerArquivo(arq).then(function (html) {
+          return api("POST", "resumos", { titulo: tituloDoHtml(html, arq.name), eixo: eixo, pacotes: pacotes, html: html });
+        }).then(function () { li.textContent = "✅ " + arq.name; feitos++; })
+          .catch(function (e) { li.textContent = "❌ " + arq.name + " — " + e.message; });
+      });
+    }, Promise.resolve()).then(function () {
+      botao.disabled = false;
+      $("novo-arquivos").value = "";
+      avisar(feitos + " de " + arquivos.length + " publicado(s).", feitos !== arquivos.length);
+      return carregarTudo();
+    });
+  });
+
+  function desenharResumos() {
+    var c = $("lista-resumos"); c.textContent = "";
+    if (!estado.resumos.length) { c.appendChild(el("div", { classe: "cartao vazio", texto: "Nenhum resumo publicado ainda." })); return; }
+    var porEixo = {};
+    estado.resumos.forEach(function (r) { (porEixo[r.eixo] = porEixo[r.eixo] || []).push(r); });
+    Object.keys(porEixo).sort(function (a, b) { return a.localeCompare(b, "pt-BR"); }).forEach(function (eixo) {
+      c.appendChild(el("div", { classe: "eixo", texto: eixo }));
+      var cartao = el("div", { classe: "cartao" });
+      porEixo[eixo].forEach(function (r) {
+        var pacs = (r.pacotes || []).map(nomePacote).join(", ") || "nenhum pacote";
+        cartao.appendChild(el("div", { classe: "item" },
+          el("div", { classe: "txt" },
+            el("div", { classe: "nome", texto: r.titulo }),
+            el("div", { classe: "meta" }, r.status === "publicado" ? el("span", { classe: "selo", texto: "Publicado" }) : el("span", { classe: "selo cinza", texto: "Oculto" }), r.demo ? el("span", { classe: "selo", texto: "Demonstração grátis", style: "margin-left:6px;background:#fbefc7;color:#6b4e00" }) : "", " · Libera: " + pacs)),
+          el("div", { classe: "linha" },
+            el("a", { classe: "s", href: "/r/" + encodeURIComponent(r.id), target: "_blank", rel: "noopener", style: "text-decoration:none;color:inherit;border:1px solid var(--borda);border-radius:8px;padding:6px 10px;font-size:13px", texto: "Ver" }),
+            el("button", { classe: "s", texto: "Editar", onclick: function () { abrirEdicao(r); } }),
+            el("button", { classe: "s", texto: r.status === "publicado" ? "Ocultar" : "Publicar", onclick: function () { salvarResumo(r.id, { status: r.status === "publicado" ? "oculto" : "publicado" }); } }),
+            el("button", { classe: "s perigo", texto: "Excluir", onclick: function () {
+              if (confirm("Excluir \"" + r.titulo + "\" para sempre?")) tratar(api("DELETE", "resumos/" + encodeURIComponent(r.id))).then(carregarTudo);
+            } }))));
+      });
+      c.appendChild(cartao);
+    });
+  }
+  function salvarResumo(id, dados) {
+    return tratar(api("PUT", "resumos/" + encodeURIComponent(id), dados)).then(function () { avisar("Salvo."); return carregarTudo(); });
+  }
+
+  // Reduz a imagem da capa (máx. 600 px de largura) antes de enviar: fica leve e carrega rápido.
+  function reduzirImagem(arquivo) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(arquivo), img = new Image();
+      img.onload = function () {
+        var esc = Math.min(1, 600 / img.width), cv = document.createElement("canvas");
+        cv.width = Math.round(img.width * esc); cv.height = Math.round(img.height * esc);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("Não consegui ler essa imagem.")); };
+      img.src = url;
+    });
+  }
+
+  var emEdicao = null;
+  function abrirEdicao(r) {
+    emEdicao = r;
+    $("ed-titulo").value = r.titulo; $("ed-eixo").value = r.eixo; $("ed-status").value = r.status; $("ed-arquivo").value = ""; $("ed-demo").checked = r.demo === true; $("ed-capa").value = ""; $("ed-tirar-capa").checked = false;
+    caixasDePacotes($("ed-pacotes"), r.pacotes);
+    $("dlg-resumo").showModal();
+  }
+  $("ed-cancelar").addEventListener("click", function () { $("dlg-resumo").close(); });
+  $("form-resumo").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var dados = { titulo: $("ed-titulo").value.trim(), eixo: $("ed-eixo").value.trim(), status: $("ed-status").value, demo: $("ed-demo").checked, pacotes: marcados($("ed-pacotes")) };
+    var arq = $("ed-arquivo").files[0];
+    var pronto = arq ? lerArquivo(arq).then(function (h) { dados.html = h; }) : Promise.resolve();
+    var imagem = $("ed-capa").files[0];
+    if (imagem) pronto = pronto.then(function () { return reduzirImagem(imagem); }).then(function (d) { dados.capa = d; });
+    else if ($("ed-tirar-capa").checked) dados.capa = null;
+    pronto.then(function () { return salvarResumo(emEdicao.id, dados); }).then(function () { $("dlg-resumo").close(); }).catch(function (e) { avisar(e.message, true); });
+  });
+
+  // ---------- Pacotes ----------
+  $("form-pacote").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    tratar(api("POST", "pacotes", { nome: $("pac-nome").value, hotmartProductId: $("pac-id").value, linkCompra: $("pac-link").value }))
+      .then(function () { $("form-pacote").reset(); avisar("Pacote criado."); return carregarTudo(); });
+  });
+  function desenharPacotes() {
+    var c = $("lista-pacotes"); c.textContent = "";
+    if (!estado.pacotes.length) { c.appendChild(el("div", { classe: "vazio", texto: "Nenhum pacote ainda." })); return; }
+    estado.pacotes.forEach(function (p) {
+      var usos = estado.resumos.filter(function (r) { return (r.pacotes || []).indexOf(p.id) !== -1; }).length;
+      c.appendChild(el("div", { classe: "item" },
+        el("div", { classe: "txt" },
+          el("div", { classe: "nome", texto: p.nome }),
+          el("div", { classe: "meta" }, p.hotmartProductId ? "Hotmart ID " + p.hotmartProductId : el("span", { classe: "selo off", texto: "Sem ID da Hotmart: compras ainda não liberam este pacote" }), " · " + usos + " resumo(s) · " + (p.linkCompra ? "com link de compra" : "sem link de compra"))),
+        el("div", { classe: "linha" },
+          el("button", { classe: "s", texto: "Renomear", onclick: function () {
+            var n = prompt("Novo nome do pacote:", p.nome);
+            if (n && n.trim()) tratar(api("PUT", "pacotes/" + encodeURIComponent(p.id), { nome: n })).then(carregarTudo);
+          } }),
+          el("button", { classe: "s", texto: p.hotmartProductId ? "Trocar ID Hotmart" : "Informar ID Hotmart", onclick: function () {
+            var v = prompt("ID do produto na Hotmart (vazio para remover):", p.hotmartProductId || "");
+            if (v !== null) tratar(api("PUT", "pacotes/" + encodeURIComponent(p.id), { hotmartProductId: v.trim() })).then(function () { avisar("ID da Hotmart salvo."); return carregarTudo(); });
+          } }),
+          el("button", { classe: "s", texto: "Link de compra", onclick: function () {
+            var l = prompt("Link de compra (vazio para remover):", p.linkCompra || "");
+            if (l !== null) tratar(api("PUT", "pacotes/" + encodeURIComponent(p.id), { linkCompra: l.trim() })).then(carregarTudo);
+          } }),
+          el("button", { classe: "s perigo", texto: "Excluir", onclick: function () {
+            if (confirm("Excluir o pacote \"" + p.nome + "\"? Ele sai de " + usos + " resumo(s), que ficam sem ninguém com acesso até você escolher outro pacote.")) tratar(api("DELETE", "pacotes/" + encodeURIComponent(p.id))).then(carregarTudo);
+          } }))));
+    });
+  }
+
+  // ---------- Alunos ----------
+  $("form-aluno").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    tratar(api("POST", "alunos", { email: $("al-email").value, pacote: $("al-pacote").value }))
+      .then(function () { $("al-email").value = ""; avisar("Acesso liberado."); return carregarTudo(); });
+  });
+  $("busca-aluno").addEventListener("input", desenharAlunos);
+
+  function desenharAlunos() {
+    var c = $("lista-alunos"); c.textContent = "";
+    var termo = $("busca-aluno").value.trim().toLowerCase();
+    var lista = estado.alunos.filter(function (a) { return !termo || a.email.indexOf(termo) !== -1; });
+    $("total-alunos").textContent = "(" + estado.alunos.length + ")";
+    if (!lista.length) { c.appendChild(el("div", { classe: "vazio", texto: estado.alunos.length ? "Ninguém encontrado." : "Nenhum aluno ainda." })); return; }
+    lista.slice(0, 200).forEach(function (a) {
+      var base = "alunos/" + encodeURIComponent(a.email);
+      var chips = el("div", { classe: "linha", style: "margin-top:6px" });
+      Object.keys(a.pacotes).forEach(function (id) {
+        var info = a.pacotes[id];
+        chips.appendChild(el("span", { classe: "linha", style: "gap:4px" },
+          el("span", { classe: info.ativo ? "selo" : "selo off", texto: nomePacote(id) + (info.ativo ? "" : " (sem acesso)") + (info.origem === "manual" ? " · manual" : "") }),
+          el("button", { classe: "s", texto: info.ativo ? "Tirar" : "Devolver", onclick: function () {
+            tratar(api("PUT", base + "/pacotes/" + encodeURIComponent(id), { ativo: !info.ativo })).then(carregarTudo);
+          } })));
+      });
+      c.appendChild(el("div", { classe: "item" },
+        el("div", { classe: "txt" },
+          el("div", { classe: "nome" }, a.email, " ", a.status === "bloqueado" ? el("span", { classe: "selo off", texto: "Bloqueado" }) : null),
+          chips),
+        el("div", { classe: "linha" },
+          el("button", { classe: "s", texto: a.status === "bloqueado" ? "Desbloquear" : "Bloquear", onclick: function () {
+            tratar(api("PUT", base, { bloqueado: a.status !== "bloqueado" })).then(carregarTudo);
+          } }),
+          el("button", { classe: "s perigo", texto: "Excluir", onclick: function () {
+            if (confirm("Excluir " + a.email + " e todos os acessos dela(e)?")) tratar(api("DELETE", base)).then(carregarTudo);
+          } }))));
+    });
+    if (lista.length > 200) c.appendChild(el("div", { classe: "vazio", texto: "Mostrando 200 de " + lista.length + ". Use a busca." }));
+  }
+
+  // ---------- Início ----------
+  api("GET", "sessao").then(mostrarApp).catch(mostrarLogin);
+})();
+</script>
+</body>
+</html>

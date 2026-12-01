@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Resum.IA · Resumos estratégicos organizados por eixos</title>
+<meta name="description" content="Resumos diretos ao ponto, organizados por eixos, para revisar com mais foco. Experimente grátis.">
+<style>
+  :root { --fundo:#f6f3ec; --tinta:#1f2a2e; --suave:#5d6b70; --destaque:#1d5c63; --borda:#d9d3c5; --w:140px; --h:210px; --legenda:40px; --tabua:16px; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--fundo); color:var(--tinta); font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .miolo { max-width:980px; margin:0 auto; padding:0 20px; }
+  .topo { display:flex; justify-content:space-between; align-items:center; padding:18px 0; }
+  .logo { font:700 24px Georgia,"Times New Roman",serif; }
+  .entrar { font-size:14px; color:var(--destaque); text-decoration:none; border:1px solid var(--destaque); padding:7px 14px; border-radius:8px; font-weight:600; }
+  .entrar:hover { background:var(--destaque); color:#fff; }
+
+  .heroi { padding:36px 0 44px; max-width:720px; }
+  .selo { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--destaque); font-weight:700; margin:0 0 10px; }
+  h1 { margin:0 0 16px; font:700 clamp(30px,6vw,46px)/1.15 Georgia,"Times New Roman",serif; }
+  .heroi p.sub { font-size:19px; color:var(--suave); margin:0 0 26px; }
+  .botoes { display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+  .cta { display:inline-block; background:var(--destaque); color:#fff; text-decoration:none; font-weight:700; padding:15px 28px; border-radius:12px; font-size:18px; box-shadow:0 3px 0 #123f44; }
+  .cta:hover { filter:brightness(1.1); }
+  .cta[hidden] { display:none; }
+  .sec { background:transparent; color:var(--destaque); text-decoration:none; font-weight:600; padding:14px 6px; }
+  .sec:hover { text-decoration:underline; }
+
+  section { padding:36px 0; }
+  h2 { margin:0 0 6px; font:700 clamp(24px,4vw,32px)/1.2 Georgia,"Times New Roman",serif; }
+  .lead { color:var(--suave); margin:0 0 22px; }
+  .grade { display:grid; grid-template-columns:repeat(auto-fit,minmax(205px,1fr)); gap:14px; }
+  .cartao { background:#fff; border:1px solid var(--borda); border-radius:14px; padding:20px; }
+  .cartao h3 { margin:0 0 6px; font-size:17px; }
+  .cartao p { margin:0; color:var(--suave); font-size:15.5px; }
+  .icone { font-size:26px; display:block; margin-bottom:6px; }
+  .passos { counter-reset:p; display:grid; gap:14px; padding:0; margin:0; list-style:none; }
+  .passos li { counter-increment:p; display:flex; gap:14px; align-items:flex-start; background:#fff; border:1px solid var(--borda); border-radius:14px; padding:16px 18px; }
+  .passos li::before { content:counter(p); flex:none; width:34px; height:34px; border-radius:50%; background:var(--destaque); color:#fff; font-weight:700; display:grid; place-items:center; }
+  .eixos { display:flex; flex-wrap:wrap; gap:10px; padding:0; margin:0; list-style:none; }
+  .eixos li { background:#fff; border:1px solid var(--borda); border-radius:999px; padding:8px 16px; font-weight:600; }
+  .eixos small { color:var(--suave); font-weight:400; margin-left:4px; }
+
+  /* Estante de demonstração (mesmo visual da biblioteca) */
+  .estante { --linha:calc(var(--h) + var(--legenda) + var(--tabua) + 14px); display:flex; flex-wrap:wrap; padding:14px 8px 0; border-radius:6px 6px 0 0;
+    background:repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--linha) - var(--tabua)), #b98a56 calc(var(--linha) - var(--tabua)), #a3733f calc(var(--linha) - 4px), #7d5430 calc(var(--linha) - 4px), #7d5430 var(--linha)), linear-gradient(#ece5d6,#e4dccb); }
+  .celula { width:calc(var(--w) + 24px); height:var(--linha); padding:0 12px calc(var(--tabua) + 8px); display:flex; flex-direction:column; justify-content:flex-end; }
+  .livro { flex:none; position:relative; display:block; width:var(--w); height:var(--h); border-radius:3px 7px 7px 3px; overflow:hidden; color:#fff; text-decoration:none; box-shadow:0 1px 1px rgba(0,0,0,.25), 3px 5px 10px rgba(0,0,0,.28); transition:transform .15s, box-shadow .15s; }
+  a.livro:hover, a.livro:focus-visible { transform:translateY(-6px); box-shadow:0 1px 1px rgba(0,0,0,.25), 4px 12px 16px rgba(0,0,0,.3); outline:none; }
+  a.livro:focus-visible { outline:3px solid var(--destaque); outline-offset:3px; }
+  .livro::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(90deg, rgba(0,0,0,.28) 0, rgba(255,255,255,.18) 5px, rgba(0,0,0,.12) 9px, transparent 14px, transparent 92%, rgba(0,0,0,.12)); }
+  .livro img { width:100%; height:100%; object-fit:cover; display:block; }
+  .capa-auto { height:100%; padding:22px 14px 14px 22px; display:flex; flex-direction:column; justify-content:space-between; }
+  .capa-auto .eixo-nome { font:600 10px/1.2 system-ui,sans-serif; letter-spacing:.12em; text-transform:uppercase; opacity:.85; }
+  .capa-auto .tit { font:700 17px/1.2 Georgia,serif; overflow:hidden; overflow-wrap:anywhere; hyphens:auto; display:-webkit-box; -webkit-line-clamp:5; -webkit-box-orient:vertical; text-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .capa-auto .marca { font:600 10px/1 Georgia,serif; letter-spacing:.06em; opacity:.8; border-top:1px solid rgba(255,255,255,.45); padding-top:8px; }
+  .gratis { position:absolute; z-index:2; top:8px; right:8px; background:#e8b931; color:#3a2a00; font:700 10px/1 system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; padding:4px 7px; border-radius:20px; }
+  .legenda { flex:none; height:var(--legenda); margin-top:6px; font-size:12px; line-height:1.25; overflow:hidden; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; width:var(--w); }
+
+  details { background:#fff; border:1px solid var(--borda); border-radius:12px; padding:14px 18px; margin-bottom:10px; }
+  summary { cursor:pointer; font-weight:600; }
+  details p { margin:10px 0 0; color:var(--suave); font-size:15.5px; }
+  .final { text-align:center; background:var(--destaque); color:#fff; border-radius:18px; padding:40px 20px; margin:20px 0; }
+  .final h2 { color:#fff; }
+  .final .cta { background:#fff; color:var(--destaque); box-shadow:0 3px 0 rgba(0,0,0,.25); margin-top:14px; }
+  footer { padding:28px 0 56px; color:var(--suave); font-size:13.5px; }
+  [hidden] { display:none !important; }
+  @media (max-width:520px) { :root { --w:112px; --h:168px; } .capa-auto { padding:16px 10px 10px 18px; } .capa-auto .tit { font-size:14px; } .celula { width:calc(var(--w) + 16px); padding-left:8px; padding-right:8px; } }
+</style>
+</head>
+<body>
+<div class="miolo">
+  <div class="topo">
+    <span class="logo">Resum.IA</span>
+    <a class="entrar" href="/acesso/">Já comprei · Entrar</a>
+  </div>
+
+  <div class="heroi">
+    <p class="selo">Resumos estratégicos</p>
+    <h1>Estude com mais foco: resumos diretos ao ponto, organizados por eixos</h1>
+    <p class="sub">Uma biblioteca online para revisar o conteúdo de forma rápida e organizada, pelo celular ou pelo computador.</p>
+    <div class="botoes">
+      <a class="cta" data-comprar href="#" hidden>Quero os resumos</a>
+      <a class="sec" href="#demo" id="ver-demo" hidden>Ver demonstração grátis ↓</a>
+    </div>
+  </div>
+
+  <section id="eixos-sec" hidden>
+    <h2>O que você vai encontrar</h2>
+    <p class="lead" id="eixos-lead"></p>
+    <ul class="eixos" id="eixos"></ul>
+  </section>
+
+  <section>
+    <h2>Por que usar o Resum.IA</h2>
+    <p class="lead">Menos tempo procurando, mais tempo revisando.</p>
+    <div class="grade">
+      <div class="cartao"><span class="icone">🎯</span><h3>Direto ao ponto</h3><p>Resumos objetivos, em linguagem clara, para revisar antes de provas e avaliações.</p></div>
+      <div class="cartao"><span class="icone">📚</span><h3>Organizado por eixos</h3><p>Tudo separado como em uma estante: você acha o assunto que precisa em segundos.</p></div>
+      <div class="cartao"><span class="icone">📱</span><h3>Celular ou computador</h3><p>Acesso pelo navegador, sem instalar nada. Estude onde e quando quiser.</p></div>
+      <div class="cartao"><span class="icone">🔒</span><h3>Acesso pessoal e seguro</h3><p>Você entra com o e-mail da compra e recebe um link no seu e-mail. Sem senha para decorar.</p></div>
+    </div>
+  </section>
+
+  <section id="demo" hidden>
+    <h2>Experimente grátis</h2>
+    <p class="lead">Abra estes resumos de demonstração e veja como é o material, sem cadastro.</p>
+    <div class="estante" id="estante"></div>
+  </section>
+
+  <section>
+    <h2>Como funciona</h2>
+    <ol class="passos">
+      <li><div><strong>Faça a compra pela Hotmart.</strong><br><span style="color:var(--suave)">O pagamento é feito no ambiente seguro da Hotmart.</span></div></li>
+      <li><div><strong>Receba o PDF com as instruções.</strong><br><span style="color:var(--suave)">Ele leva você ao site de alunos.</span></div></li>
+      <li><div><strong>Entre com o e-mail da compra.</strong><br><span style="color:var(--suave)">Você recebe um link de acesso no e-mail e já abre a biblioteca.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Perguntas frequentes</h2>
+    <details><summary>Como recebo o acesso?</summary><p>Logo após a confirmação do pagamento, seu e-mail fica liberado automaticamente. Basta ir ao site, digitar o e-mail usado na compra e clicar no link que você receber.</p></details>
+    <details><summary>Funciona no celular?</summary><p>Sim. O site funciona em qualquer navegador, no celular, tablet ou computador.</p></details>
+    <details><summary>Não recebi o e-mail com o link. E agora?</summary><p>Olhe a caixa de spam e confirme se digitou o mesmo e-mail da compra. O link vale por 15 minutos e só pode ser usado uma vez; se expirar, peça outro.</p></details>
+    <details><summary>Posso compartilhar meu acesso?</summary><p>Não. O acesso é pessoal e o conteúdo não pode ser compartilhado ou revendido. Cada resumo aberto leva uma marca com o e-mail do aluno.</p></details>
+    <details><summary>O Resum.IA garante aprovação?</summary><p>Não. É um material de apoio aos estudos, que não substitui as aulas nem o estudo dedicado.</p></details>
+    <details><summary>A compra é segura?</summary><p>A compra é feita pela Hotmart, plataforma de pagamentos reconhecida, e segue a política de garantia dela.</p></details>
+  </section>
+
+  <div class="final" id="final" hidden>
+    <h2>Pronto para estudar com mais foco?</h2>
+    <p>Tenha todos os resumos organizados em um só lugar.</p>
+    <a class="cta" data-comprar href="#">Quero os resumos</a>
+  </div>
+
+  <footer>
+    O Resum.IA é um material de apoio aos estudos e não garante aprovação. O acesso é pessoal e o conteúdo não pode ser compartilhado ou revendido.
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  function el(tag, classe, texto) { var n = document.createElement(tag); if (classe) n.className = classe; if (texto != null) n.textContent = texto; return n; }
+  function corDoEixo(nome) { var h = 0; for (var i = 0; i < nome.length; i++) h = (h * 31 + nome.charCodeAt(i)) % 360; return h; }
+
+  function capa(r) {
+    if (r.capaV) {
+      var img = el("img"); img.src = "/api/capa/" + encodeURIComponent(r.id) + "?v=" + r.capaV; img.alt = "Capa de " + r.titulo; img.loading = "lazy"; return img;
+    }
+    var h = corDoEixo(r.eixo), c = el("div", "capa-auto");
+    c.style.background = "linear-gradient(155deg, hsl(" + h + " 52% 34%), hsl(" + ((h + 28) % 360) + " 55% 22%))";
+    c.appendChild(el("div", "eixo-nome", r.eixo));
+    c.appendChild(el("div", "tit", r.titulo));
+    c.appendChild(el("div", "marca", "Resum.IA"));
+    return c;
+  }
+
+  fetch("/api/vitrine").then(function (r) { return r.json(); }).then(function (j) {
+    if (j.comprar) {
+      document.querySelectorAll("[data-comprar]").forEach(function (a) { a.href = j.comprar; a.hidden = false; });
+      document.getElementById("final").hidden = false;
+    }
+    if (j.eixos.length) {
+      document.getElementById("eixos-sec").hidden = false;
+      document.getElementById("eixos-lead").textContent = j.total + (j.total === 1 ? " resumo" : " resumos") + " na biblioteca, separados por eixo:";
+      var ul = document.getElementById("eixos");
+      j.eixos.forEach(function (e) {
+        var li = el("li", null, e.nome);
+        li.appendChild(el("small", null, "· " + e.total));
+        ul.appendChild(li);
+      });
+    }
+    if (j.demos.length) {
+      document.getElementById("demo").hidden = false;
+      document.getElementById("ver-demo").hidden = false;
+      var est = document.getElementById("estante");
+      j.demos.forEach(function (r) {
+        var cel = el("div", "celula");
+        var a = el("a", "livro"); a.href = "/demo/" + encodeURIComponent(r.id); a.setAttribute("aria-label", "Abrir demonstração: " + r.titulo);
+        a.appendChild(el("span", "gratis", "Grátis"));
+        a.appendChild(capa(r));
+        cel.appendChild(a); cel.appendChild(el("div", "legenda", r.titulo));
+        est.appendChild(cel);
+      });
+    }
+  }).catch(function () {});
+})();
+</script>
+</body>
+</html>

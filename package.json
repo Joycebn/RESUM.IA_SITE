@@ -1,0 +1,12 @@
+{
+  "name": "site-resumos",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/gerar-indice.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}

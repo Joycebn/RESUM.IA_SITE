@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Resum.IA · Entrar</title>
+<style>
+  :root { --fundo:#f6f3ec; --tinta:#1f2a2e; --suave:#5d6b70; --destaque:#1d5c63; --borda:#d9d3c5; --erro:#a3341f; }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:grid; place-items:center; padding:24px;
+         background:var(--fundo); color:var(--tinta);
+         font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .cartao { width:100%; max-width:420px; background:#fff; border:1px solid var(--borda);
+            border-radius:14px; padding:32px 28px; box-shadow:0 1px 2px rgba(0,0,0,.04); }
+  .selo { margin:0 0 6px; font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--destaque); font-weight:600; }
+  h1 { margin:0 0 8px; font:600 28px/1.2 Georgia,"Times New Roman",serif; }
+  .sub { margin:0 0 22px; color:var(--suave); }
+  label { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+  input { width:100%; padding:12px 14px; font:inherit; border:1px solid var(--borda); border-radius:10px; background:#fff; color:inherit; }
+  input:focus { outline:2px solid var(--destaque); outline-offset:1px; border-color:var(--destaque); }
+  button { width:100%; margin-top:14px; padding:13px; font:inherit; font-weight:600; color:#fff;
+           background:var(--destaque); border:0; border-radius:10px; cursor:pointer; }
+  button:hover { filter:brightness(1.08); }
+  #aviso { margin:14px 0 0; padding:10px 12px; border-radius:8px; font-size:14px; background:#fbeae6; color:var(--erro); }
+  #aviso.ok { background:#e8efe9; color:#2f6b3a; }
+  .rodape { margin:22px 0 0; font-size:14px; color:var(--suave); text-align:center; }
+  .rodape a { color:var(--destaque); }
+</style>
+</head>
+<body>
+<main class="cartao">
+  <p class="selo">Área de alunos</p>
+  <h1>Resum.IA</h1>
+  <p class="sub">Digite o e-mail que você usou na compra. Enviaremos um link para entrar.</p>
+
+  <form method="post" action="/api/login">
+    <label for="email">E-mail da compra</label>
+    <input id="email" name="email" type="email" required autocomplete="email" inputmode="email" placeholder="voce@email.com">
+    <button type="submit">Enviar link de acesso</button>
+    <p id="aviso" role="alert" hidden></p>
+  </form>
+
+  <p class="rodape">Ainda não tem acesso? <a id="conheca" href="/">Conheça os resumos</a></p>
+</main>
+
+<script>
+  var p = new URLSearchParams(location.search);
+  var aviso = document.getElementById("aviso");
+  if (p.get("enviado")) {
+    aviso.className = "ok";
+    aviso.textContent = "Pronto! Se este e-mail tem acesso, o link chegou na caixa de entrada (olhe também o spam). Ele vale por 15 minutos. Se acabou de comprar, aguarde alguns minutos e peça de novo.";
+    aviso.hidden = false;
+  } else if (p.get("erro") === "2") {
+    aviso.textContent = "Muitos pedidos em pouco tempo. Aguarde 15 minutos e tente de novo.";
+    aviso.hidden = false;
+  } else if (p.get("erro")) {
+    aviso.textContent = "Não conseguimos enviar o e-mail agora. Tente de novo em alguns minutos.";
+    aviso.hidden = false;
+  } else if (p.get("sessao")) {
+    aviso.textContent = "Sua sessão terminou. Entre novamente com o e-mail da compra.";
+    aviso.hidden = false;
+  }
+</script>
+</body>
+</html>
